@@ -174,9 +174,10 @@
             wifi6 = {
               enable = true;
               operatingChannelWidth = "80";
-              singleUserBeamformer = true;
-              singleUserBeamformee = true;
-              multiUserBeamformer = true;
+              # mt7921u advertises no beamforming support in AP mode.
+              singleUserBeamformer = false;
+              singleUserBeamformee = false;
+              multiUserBeamformer = false;
             };
           };
         };
