@@ -100,12 +100,7 @@
               # beacon_int = 100;
               bridge = "lan-tenant";
               bss_load_update_period = 50;
-              # country3 = "0x49";
               # dtim_period = 2;
-              # he_6ghz_max_mpdu = 2;
-              # he_6ghz_rx_ant_pat = 1;
-              # he_6ghz_tx_ant_pat = 1;
-              # he_6ghz_reg_pwr_type = 0;
               he_bss_color = 38; # Must be unique for each AP.
               he_mu_edca_ac_be_aci = 0;
               he_mu_edca_ac_be_aifsn = 8;
@@ -134,7 +129,6 @@
               he_oper_centr_freq_seg0_idx = channel + 6;
               max_num_sta = 16;
               okc = 1;
-              # op_class = 133;
               skip_inactivity_poll = 1;
               uapsd_advertisement_enabled = 1;
               vht_oper_centr_freq_seg0_idx = channel + 6;
