@@ -2,6 +2,7 @@
   pkgs,
   lib,
   config,
+  utils,
   ...
 }: {
   config = let
@@ -14,10 +15,25 @@
       "net.ipv4.ip_forward" = 1;
     };
 
-    # BindsTo= stops hostapd when the WiFi device disappears, but Restart=always
-    # is suppressed for BindsTo-triggered stops. WantedBy the device unit ensures
-    # hostapd auto-starts when the device (re)appears after a chip reset.
-    systemd.services.hostapd.wantedBy = config.systemd.services.hostapd.bindsTo;
+    # BindsTo= stops hostapd when the WiFi device disappears, and Restart=always
+    # is suppressed for BindsTo-triggered stops. After a USB reset the device
+    # reappears within seconds, but hostapd hangs ~20 s in the dead driver before
+    # exiting. On appearance, a device starts units it Wants= in "fail" mode,
+    # which the still-running stop job rejects, but units it Requires= in
+    # "replace" mode, which waits for that stop to finish. Upholds= would also
+    # recover, but it undoes manual stops. Side effect: a manual stop of hostapd
+    # propagates through the device to every unit bound to it.
+    #
+    # hostapd deletes the bridge on exit if it created it at startup, which
+    # evicts eth-lan; networkd does not re-add eth-lan when hostapd recreates
+    # the bridge. Waiting for networkd's bridge keeps hostapd from creating it.
+    systemd.services.hostapd = let
+      bridgeDevice = "sys-subsystem-net-devices-${utils.escapeSystemdPath config.systemd.network.netdevs."10-lan-tenant".netdevConfig.Name}.device";
+    in {
+      requiredBy = config.systemd.services.hostapd.bindsTo;
+      requires = [bridgeDevice];
+      after = [bridgeDevice];
+    };
 
     environment = {
       etc."dnscrypt-proxy/forwarding-rules.txt".text = ''

@@ -449,11 +449,13 @@ in {
     };
     ntopng = {
       # A USB WiFi reset leaves ntopng polling the removed interface at 100% CPU.
-      # Stop with the device and start a fresh capture when it reappears, after
-      # hostapd has brought the interface up. Restart= does not handle device stops.
+      # Stop with the device and start a fresh capture with hostapd when the device
+      # reappears. Restart= does not handle device stops; the device's start of
+      # hostapd pulls ntopng into the same "replace"-mode transaction, so the start
+      # also waits out ntopng's own slow stop.
       bindsTo = config.systemd.services.hostapd.bindsTo;
       after = ["hostapd.service"] ++ config.systemd.services.hostapd.bindsTo;
-      wantedBy = config.systemd.services.hostapd.bindsTo;
+      wantedBy = ["hostapd.service"];
       path = [pkgs.gawk pkgs.iproute2];
       serviceConfig = {
         User = "ntopng";
