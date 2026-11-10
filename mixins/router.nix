@@ -67,7 +67,7 @@
           channel = 149; # The other channel that works is 36. Everything else requires radar detection. 149 also has better dBm.
           network = {
             authentication = {
-              saePasswordsFile = "/etc/nixos/secrets/yurdoba.password";
+              saePasswordsFile = "/etc/nixos/secrets/yurdoba6.password";
               pairwiseCiphers = [
                 "CCMP"
                 "CCMP-256"
@@ -75,11 +75,11 @@
                 "GCMP-256"
               ];
             };
-            ssid = "yurdoba";
+            ssid = "yurdoba6";
           };
         in {
           wlp0s13f0u2 = {
-            band = "5g"; # "6g" for WiFi 6E.
+            band = "5g";
             inherit channel;
             countryCode = "US";
             networks.wlp0s13f0u2 = lib.recursiveUpdate network {
