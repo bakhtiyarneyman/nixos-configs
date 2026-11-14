@@ -1,4 +1,4 @@
-# CLAUDE.md
+# User instructions
 
 ## Communication
 
@@ -46,7 +46,7 @@
 - In a worktree (`git rev-parse --git-common-dir` differs from `--git-dir`), `git add -A` is safe — the worktree is exclusive. Merge into master after committing.
 - In a shared tree, only stage changes made in the current session. Do not stage other changes that happen to be in the same files from concurrent sessions. Use selective staging (e.g., `git apply --cached` with extracted patches).
 - Never use `git stash` — other Claude sessions may be working off the same directory concurrently. Stashing would disrupt their working tree.
-- After implementation, before committing, scan CLAUDE.md files and instructions for stale references to the behavior you changed.
+- After implementation, before committing, scan AGENTS.md files and instructions for stale references to the behavior you changed.
 
 ## Development Principles
 - When updating shared configuration, preserve compatibility with all machines that rely on it; changes for one machine must not break another.
@@ -66,7 +66,7 @@
 
 ## Claude Setup
 - `~/.claude/settings.json` and `~/.claude/commands/` are symlinked to `/etc/nixos/claude/settings.json` and `/etc/nixos/claude/commands/` via `systemd.tmpfiles.rules` in `mixins/core.nix`.
-- `/etc/claude-code/CLAUDE.md` is built from `/etc/nixos/claude/CLAUDE.md` via `environment.etc` in `mixins/core.nix`. To modify it, edit the source in `/etc/nixos/claude/CLAUDE.md` (requires `nixos-rebuild` to take effect).
+- `/etc/claude-code/AGENTS.md` is built from `/etc/nixos/agents/AGENTS.md` via `environment.etc` in `mixins/core.nix`. To modify it, edit the source in `/etc/nixos/agents/AGENTS.md` (requires `nixos-rebuild` to take effect).
 
 ## Permission Hook (tools/claude-permission-hook)
 - Security principles are documented as a comment block at the top of `src/Rules.hs` — read them before modifying rules.
@@ -77,6 +77,6 @@
 - Relaxing an established "ask" rule to "allow" is probably wrong — always present such changes to the user with explicit justification before making them.
 
 ## Memory Policy
-- Auto-memory (`~/.claude/projects/-etc-nixos/memory/`) is ONLY for machine-specific facts (e.g., "this machine is iron"). Never write general principles, feedback, or project knowledge there — those belong in CLAUDE.md files. When tempted to save a memory, ask: "Is this specific to this machine?" If no, don't save it.
-- General instructions (applicable to all repos) belong in this file (global CLAUDE.md).
-- Repo-specific instructions belong in the project's CLAUDE.md.
+- Auto-memory (`~/.claude/projects/-etc-nixos/memory/`) is ONLY for machine-specific facts (e.g., "this machine is iron"). Never write general principles, feedback, or project knowledge there — those belong in AGENTS.md files. When tempted to save a memory, ask: "Is this specific to this machine?" If no, don't save it.
+- General instructions (applicable to all repos) belong in this file (global AGENTS.md).
+- Repo-specific instructions belong in the project's AGENTS.md.

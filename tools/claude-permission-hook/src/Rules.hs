@@ -84,12 +84,12 @@ rules =
   match
     (Variable "FRAGMENT_TYPE")
     [ "command" ~> commandRules
-    , "overwrite" ~>
-        match
+    , "overwrite"
+        ~> match
           command
           [ "/dev/null" ~> allow "writing to /dev/null discards data, no side effects"
-          , [r|.*|] ~>
-              match
+          , [r|.*|]
+              ~> match
                 (Process ErrorCode [r|test -e "$(printenv COMMAND)"|])
                 [ "1" ~> allow "file does not exist yet, creating new file"
                 , "0" ~> ask "file overwrite (existing file): $COMMAND"
@@ -229,9 +229,11 @@ safeFindFlags = [r|(\s*(?:|] <> safeFindFlag <> [r|))*\s*|]
 -- The subcmd capture uses (?:(?!\s*\{\}).)+  to stop before the {} placeholder.
 findExecPattern :: Text
 findExecPattern =
-  [r|(\s*(?:|] <> safeFindFlag
-  <> [r|))*\s*-exec\s+(?P<subcmd>(?:(?!\s*\{\}).)+)\s*\{\}\s*(?:\\;|\+)?\s*(\s*(?:|]
-  <> safeFindFlag <> [r|))*\s*|]
+  [r|(\s*(?:|]
+    <> safeFindFlag
+    <> [r|))*\s*-exec\s+(?P<subcmd>(?:(?!\s*\{\}).)+)\s*\{\}\s*(?:\\;|\+)?\s*(\s*(?:|]
+    <> safeFindFlag
+    <> [r|))*\s*|]
 
 -- | sort: allow known-safe flags, ask for -o/--output (writes file)
 -- and --compress-program (executes external program).
@@ -287,10 +289,14 @@ nixRules =
         ~> allow "nix derivation show — read-only"
     , [r|nix\s+nar\s+(?:cat|dump-path|ls)(?:\s+.*)?|]
         ~> allow "nix nar read-only inspection"
-    , [r|nix\s+shell|] <> safeNixShellArgs <> [r|\s+(?:--command|-c)\s+(?P<subcmd>.+)|]
-        ~> recurse [(Command, "$subcmd")]
-    , [r|nix\s+develop|] <> safeNixShellArgs <> [r|\s+(?:--command|-c)\s+(?P<subcmd>.+)|]
-        ~> recurse [(Command, "$subcmd")]
+    , [r|nix\s+shell|]
+        <> safeNixShellArgs
+        <> [r|\s+(?:--command|-c)\s+(?P<subcmd>.+)|]
+          ~> recurse [(Command, "$subcmd")]
+    , [r|nix\s+develop|]
+        <> safeNixShellArgs
+        <> [r|\s+(?:--command|-c)\s+(?P<subcmd>.+)|]
+          ~> recurse [(Command, "$subcmd")]
     ]
 
 -- | Single safe nix-shell argument (flag or installable).
@@ -462,10 +468,13 @@ straceRules =
         ~> ask "strace -o/--output writes trace output to a file"
     , [r|strace\s+.*(?:-u\s|--user(?:=|\s)).*|]
         ~> ask "strace -u/--user runs the traced command as a different user"
-    , [r|strace\s+|] <> safeStraceFlags
-        ~> allow "strace with safe tracing/display flags only, no command execution"
-    , [r|strace\s+|] <> safeStraceFlags <> [r|(?P<subcmd>\S+(?:\s+.*)?)|]
-        ~> recurse [(Command, "$subcmd")]
+    , [r|strace\s+|]
+        <> safeStraceFlags
+          ~> allow "strace with safe tracing/display flags only, no command execution"
+    , [r|strace\s+|]
+        <> safeStraceFlags
+        <> [r|(?P<subcmd>\S+(?:\s+.*)?)|]
+          ~> recurse [(Command, "$subcmd")]
     , "strace" ~> allow "strace with no arguments shows usage help"
     ]
 
@@ -510,15 +519,17 @@ gitRules :: Node
 gitRules =
   match
     command
-    [ gitPrefix <> [r|(?:status|diff|log|show|blame|shortlog|describe|rev-parse|rev-list|ls-files|ls-tree|cat-file|name-rev|merge-base|for-each-ref|check-ignore)(?:\s+.*)?|]
-        ~> allow "read-only git query, no flags can write or modify state"
+    [ gitPrefix
+        <> [r|(?:status|diff|log|show|blame|shortlog|describe|rev-parse|rev-list|ls-files|ls-tree|cat-file|name-rev|merge-base|for-each-ref|check-ignore)(?:\s+.*)?|]
+          ~> allow "read-only git query, no flags can write or modify state"
     , gitPrefix <> [r|branch(?:\s+.*)?|] ~> gitBranchRules
     , gitPrefix <> [r|tag(?:\s+.*)?|] ~> gitTagRules
     , gitPrefix <> [r|remote(?:\s+.*)?|] ~> gitRemoteRules
     , gitPrefix <> [r|worktree(?:\s+.*)?|] ~> gitWorktreeRules
     , gitPrefix <> [r|submodule(?:\s+.*)?|] ~> gitSubmoduleRules
-    , gitPrefix <> [r|(?:add|commit)(?:\s+.*)?|]
-        ~> allow "local staging/commit, fully reversible and does not affect remotes"
+    , gitPrefix
+        <> [r|(?:add|commit)(?:\s+.*)?|]
+          ~> allow "local staging/commit, fully reversible and does not affect remotes"
     ]
 
 -- | git branch: allow only known read-only listing and query flags.
@@ -529,8 +540,9 @@ gitBranchRules :: Node
 gitBranchRules =
   match
     command
-    [ gitPrefix <> [r|branch(\s+(-[avrvi]+(?=\s|$)|--(?:all|remotes|verbose|show-current|no-color|no-column|ignore-case)(?=\s|$)|--(?:list|merged|no-merged|contains|no-contains)(?:(?:=|\s+)(?:'[^']*'|"[^"]*"|\S+))?(?=\s|$)|--(?:sort|format|color|column|points-at|abbrev)(?:=|\s+)(?:'[^']*'|"[^"]*"|\S+)))*\s*|]
-        ~> allow "git branch with only read-only listing and query flags"
+    [ gitPrefix
+        <> [r|branch(\s+(-[avrvi]+(?=\s|$)|--(?:all|remotes|verbose|show-current|no-color|no-column|ignore-case)(?=\s|$)|--(?:list|merged|no-merged|contains|no-contains)(?:(?:=|\s+)(?:'[^']*'|"[^"]*"|\S+))?(?=\s|$)|--(?:sort|format|color|column|points-at|abbrev)(?:=|\s+)(?:'[^']*'|"[^"]*"|\S+)))*\s*|]
+          ~> allow "git branch with only read-only listing and query flags"
     ]
 
 -- | git tag: allow only known read-only listing, query, and verify flags.
@@ -540,8 +552,9 @@ gitTagRules :: Node
 gitTagRules =
   match
     command
-    [ gitPrefix <> [r|tag(\s+(-n\d*(?=\s|$)|--(?:no-color|no-column|ignore-case)(?=\s|$)|--(?:list|verify|contains|no-contains|points-at|merged|no-merged|sort|format|color|column|abbrev)(?:(?:=|\s+)(?:'[^']*'|"[^"]*"|\S+))?(?=\s|$)|-[lv](?:\s+(?:'[^']*'|"[^"]*"|\S+))?(?=\s|$)))*\s*|]
-        ~> allow "git tag with only read-only listing, query, and verify flags"
+    [ gitPrefix
+        <> [r|tag(\s+(-n\d*(?=\s|$)|--(?:no-color|no-column|ignore-case)(?=\s|$)|--(?:list|verify|contains|no-contains|points-at|merged|no-merged|sort|format|color|column|abbrev)(?:(?:=|\s+)(?:'[^']*'|"[^"]*"|\S+))?(?=\s|$)|-[lv](?:\s+(?:'[^']*'|"[^"]*"|\S+))?(?=\s|$)))*\s*|]
+          ~> allow "git tag with only read-only listing, query, and verify flags"
     ]
 
 -- | git remote: allow read-only listing and query subcommands.
@@ -551,12 +564,15 @@ gitRemoteRules :: Node
 gitRemoteRules =
   match
     command
-    [ gitPrefix <> [r|remote(\s+(-v|--verbose)(?=\s|$))*\s*|]
-        ~> allow "git remote listing, read-only display of remote names and URLs"
-    , gitPrefix <> [r|remote\s+show(?:\s+(?:-n|--no-query)(?=\s|$))*(?:\s+(?:'[^']*'|"[^"]*"|\S+))*\s*|]
-        ~> allow "git remote show, read-only display of remote details"
-    , gitPrefix <> [r|remote\s+get-url(?:\s+(?:--push|--all)(?=\s|$))*\s+(?:'[^']*'|"[^"]*"|\S+)\s*|]
-        ~> allow "git remote get-url, reads URL from local config"
+    [ gitPrefix
+        <> [r|remote(\s+(-v|--verbose)(?=\s|$))*\s*|]
+          ~> allow "git remote listing, read-only display of remote names and URLs"
+    , gitPrefix
+        <> [r|remote\s+show(?:\s+(?:-n|--no-query)(?=\s|$))*(?:\s+(?:'[^']*'|"[^"]*"|\S+))*\s*|]
+          ~> allow "git remote show, read-only display of remote details"
+    , gitPrefix
+        <> [r|remote\s+get-url(?:\s+(?:--push|--all)(?=\s|$))*\s+(?:'[^']*'|"[^"]*"|\S+)\s*|]
+          ~> allow "git remote get-url, reads URL from local config"
     ]
 
 -- | git worktree: allow read-only listing, protective lock, and add
@@ -567,14 +583,18 @@ gitWorktreeRules :: Node
 gitWorktreeRules =
   match
     command
-    [ gitPrefix <> [r|worktree\s+list(?:\s+.*)?|]
-        ~> allow "git worktree list, read-only display of worktrees"
-    , gitPrefix <> [r|worktree\s+lock(?:\s+.*)?|]
-        ~> allow "git worktree lock, adds pruning protection only"
-    , gitPrefix <> [r|worktree\s+add(\s+(-[fq](?=\s|$)|-b\s+(?:'[^']*'|"[^"]*"|\S+)|--(?:detach|checkout|no-checkout|lock|orphan|track|no-track|guess-remote|no-guess-remote|quiet|force)(?=\s|$)|--reason\s+(?:'[^']*'|"[^"]*"|\S+)|(?:'[^']*'|"[^"]*"|[^-\s]\S*)))*\s*|]
-        ~> allow "git worktree add with known-safe flags, no -B which can force-reset existing branches"
-    , gitPrefix <> [r|worktree\s+(?:remove|move|prune|repair|unlock)(?:\s+.*)?|]
-        ~> ask "git worktree mutation: may delete directories, move paths, remove safety guards, or modify administrative data"
+    [ gitPrefix
+        <> [r|worktree\s+list(?:\s+.*)?|]
+          ~> allow "git worktree list, read-only display of worktrees"
+    , gitPrefix
+        <> [r|worktree\s+lock(?:\s+.*)?|]
+          ~> allow "git worktree lock, adds pruning protection only"
+    , gitPrefix
+        <> [r|worktree\s+add(\s+(-[fq](?=\s|$)|-b\s+(?:'[^']*'|"[^"]*"|\S+)|--(?:detach|checkout|no-checkout|lock|orphan|track|no-track|guess-remote|no-guess-remote|quiet|force)(?=\s|$)|--reason\s+(?:'[^']*'|"[^"]*"|\S+)|(?:'[^']*'|"[^"]*"|[^-\s]\S*)))*\s*|]
+          ~> allow "git worktree add with known-safe flags, no -B which can force-reset existing branches"
+    , gitPrefix
+        <> [r|worktree\s+(?:remove|move|prune|repair|unlock)(?:\s+.*)?|]
+          ~> ask "git worktree mutation: may delete directories, move paths, remove safety guards, or modify administrative data"
     ]
 
 -- | git submodule: allow read-only status/summary, ask for everything else.
@@ -585,16 +605,21 @@ gitSubmoduleRules :: Node
 gitSubmoduleRules =
   match
     command
-    [ gitPrefix <> [r|submodule(?:\s+(?:--quiet|-q|--cached))*\s*|]
-        ~> allow "bare git submodule is equivalent to status, read-only display"
-    , gitPrefix <> [r|submodule(?:\s+(?:--quiet|-q))*\s+(?:status|summary)(?:\s+.*)?|]
-        ~> allow "git submodule status/summary, read-only display of submodule state"
-    , gitPrefix <> [r|submodule(?:\s+(?:--quiet|-q))*\s+foreach(?:\s+.*)?|]
-        ~> ask "git submodule foreach executes arbitrary shell commands in each submodule"
-    , gitPrefix <> [r|submodule(?:\s+(?:--quiet|-q))*\s+update(?:\s+.*)?|]
-        ~> ask "git submodule update can execute custom commands via submodule.<name>.update config"
-    , gitPrefix <> [r|submodule(?:\s+(?:--quiet|-q))*\s+(?:add|init|deinit|set-branch|set-url|sync|absorbgitdirs)(?:\s+.*)?|]
-        ~> ask "git submodule mutation: modifies .gitmodules, .git/config, or submodule working trees"
+    [ gitPrefix
+        <> [r|submodule(?:\s+(?:--quiet|-q|--cached))*\s*|]
+          ~> allow "bare git submodule is equivalent to status, read-only display"
+    , gitPrefix
+        <> [r|submodule(?:\s+(?:--quiet|-q))*\s+(?:status|summary)(?:\s+.*)?|]
+          ~> allow "git submodule status/summary, read-only display of submodule state"
+    , gitPrefix
+        <> [r|submodule(?:\s+(?:--quiet|-q))*\s+foreach(?:\s+.*)?|]
+          ~> ask "git submodule foreach executes arbitrary shell commands in each submodule"
+    , gitPrefix
+        <> [r|submodule(?:\s+(?:--quiet|-q))*\s+update(?:\s+.*)?|]
+          ~> ask "git submodule update can execute custom commands via submodule.<name>.update config"
+    , gitPrefix
+        <> [r|submodule(?:\s+(?:--quiet|-q))*\s+(?:add|init|deinit|set-branch|set-url|sync|absorbgitdirs)(?:\s+.*)?|]
+          ~> ask "git submodule mutation: modifies .gitmodules, .git/config, or submodule working trees"
     ]
 
 -- | gh (GitHub CLI): allow read-only queries, ask for mutations.
@@ -649,8 +674,9 @@ systemctlRules :: Node
 systemctlRules =
   match
     command
-    [ systemctlPrefix <> [r|(?:list-units|list-automounts|list-paths|list-sockets|list-timers|is-active|is-failed|is-enabled|is-system-running|status|show|cat|help|list-dependencies|whoami|list-unit-files|list-machines|list-jobs|get-default|show-environment)(?:\s+.*)?|]
-        ~> allow "systemctl read-only subcommand, no flags can write or modify state"
+    [ systemctlPrefix
+        <> [r|(?:list-units|list-automounts|list-paths|list-sockets|list-timers|is-active|is-failed|is-enabled|is-system-running|status|show|cat|help|list-dependencies|whoami|list-unit-files|list-machines|list-jobs|get-default|show-environment)(?:\s+.*)?|]
+          ~> allow "systemctl read-only subcommand, no flags can write or modify state"
     ]
 
 -- | journalctl: allow known-safe read-only flags (filtering, output
@@ -678,11 +704,15 @@ redisCliRules =
       [r|redis-cli\s+.*(?:--pipe|--eval|--ldb|--ldb-sync-mode|--rdb|--functions-rdb|--cluster|--replica|--lru-test)(?:\s|$).*|]
         ~> ask "redis-cli with flag that can execute scripts, dump data to files, or modify cluster/server state"
     , -- Read-only analysis/monitoring modes
-      [r|redis-cli|] <> safeRedisCliOpts <> [r|\s+--(?:scan|bigkeys|memkeys|keystats|hotkeys|stat|latency|latency-history|latency-dist|intrinsic-latency)(?:\s+.*)?|]
-        ~> allow "redis-cli read-only analysis or monitoring mode"
+      [r|redis-cli|]
+        <> safeRedisCliOpts
+        <> [r|\s+--(?:scan|bigkeys|memkeys|keystats|hotkeys|stat|latency|latency-history|latency-dist|intrinsic-latency)(?:\s+.*)?|]
+          ~> allow "redis-cli read-only analysis or monitoring mode"
     , -- Known read-only Redis commands
-      [r|redis-cli|] <> safeRedisCliOpts <> [r|\s+(?:get|mget|exists|type|ttl|pttl|keys|scan|dbsize|info|ping|echo|time|randomkey|strlen|getrange|llen|lrange|lindex|scard|smembers|sismember|srandmember|sunion|sinter|sdiff|hget|hgetall|hkeys|hvals|hlen|hexists|hmget|zcard|zcount|zrange|zrangebyscore|zrangebylex|zrank|zrevrank|zscore|zrevrange|zrevrangebyscore|zrevrangebylex|xlen|xrange|xrevrange|xinfo|dump|object|command|pubsub|geopos|geodist|geohash|geosearch|bitcount|bitpos|getbit|lpos|smismember|zlexcount|zmscore|substr|pfcount|sintercard)(?:\s+.*)?|]
-        ~> allow "redis-cli with known read-only Redis command"
+      [r|redis-cli|]
+        <> safeRedisCliOpts
+        <> [r|\s+(?:get|mget|exists|type|ttl|pttl|keys|scan|dbsize|info|ping|echo|time|randomkey|strlen|getrange|llen|lrange|lindex|scard|smembers|sismember|srandmember|sunion|sinter|sdiff|hget|hgetall|hkeys|hvals|hlen|hexists|hmget|zcard|zcount|zrange|zrangebyscore|zrangebylex|zrank|zrevrank|zscore|zrevrange|zrevrangebyscore|zrevrangebylex|xlen|xrange|xrevrange|xinfo|dump|object|command|pubsub|geopos|geodist|geohash|geosearch|bitcount|bitpos|getbit|lpos|smismember|zlexcount|zmscore|substr|pfcount|sintercard)(?:\s+.*)?|]
+          ~> allow "redis-cli with known read-only Redis command"
     ]
 
 -- | Single safe redis-cli connection/formatting flag.
@@ -776,7 +806,7 @@ fishRules =
 -- is incomplete — stdin-injected arguments are unknown at check time.
 -- We append a synthetic unknown flag and recurse: if the rule tree still
 -- allows the probed command, the subcommand must be unconditionally safe
--- regardless of arguments.  See CLAUDE.md "xargs safety probe" section.
+-- regardless of arguments.  See AGENTS.md "xargs safety probe" section.
 xargsRules :: Node
 xargsRules =
   match

@@ -1,5 +1,5 @@
 ---
-description: Use after completing a task to systematically identify mistakes, derive abstract lessons, and record them. Triggered by the CLAUDE.md instruction "analyze your mistakes and propose updates to these instructions."
+description: Use after completing a task to systematically identify mistakes, derive abstract lessons, and record them. Triggered by the AGENTS.md instruction "analyze your mistakes and propose updates to these instructions."
 ---
 
 # Analyze Mistakes
@@ -30,7 +30,7 @@ Common classes:
 
 ### 3. Check existing instructions
 
-For each abstract lesson, search CLAUDE.md files for existing instructions that should have prevented the mistake.
+For each abstract lesson, search AGENTS.md files for existing instructions that should have prevented the mistake.
 
 Three outcomes:
 - **No instruction exists** → Genuine gap. Write a new instruction.
@@ -45,8 +45,8 @@ If "probably not" — the lesson is too abstract or addresses the wrong thing. D
 
 ### 5. Determine placement
 
-- **Global CLAUDE.md**: Abstract principles applicable across all projects
-- **Project CLAUDE.md**: Project-specific conventions and technical constraints
+- **Global AGENTS.md**: Abstract principles applicable across all projects
+- **Project AGENTS.md**: Project-specific conventions and technical constraints
 
 ### 6. Write concise instructions
 
@@ -58,11 +58,11 @@ Each instruction must:
 
 ### 7. Propose edits to the user
 
-Show the full analysis, then propose the actual CLAUDE.md edits (not just descriptions of what should change). Let the user accept, reject, or modify each.
+Show the full analysis, then propose the actual AGENTS.md edits (not just descriptions of what should change). Let the user accept, reject, or modify each.
 
 ## Termination
 
-This skill is itself a task. To avoid infinite recursion: after running, check if the analysis produced any CLAUDE.md edits. If yes, briefly scan the analysis itself for mistakes — but only propose changes to the skill, not another full retrospective. If no edits were produced, stop.
+This skill is itself a task. To avoid infinite recursion: after running, check if the analysis produced any AGENTS.md edits. If yes, briefly scan the analysis itself for mistakes — but only propose changes to the skill, not another full retrospective. If no edits were produced, stop.
 
 ## Anti-patterns
 

@@ -277,7 +277,7 @@ in {
     };
 
     environment.etc = {
-      "claude-code/CLAUDE.md".source = ../claude/CLAUDE.md;
+      "claude-code/CLAUDE.md".source = ../agents/AGENTS.md;
 
       "codex/config.toml".source = ../codex/config.toml;
     };

@@ -100,7 +100,7 @@ git status                          # confirm clean
 - **Never amend** — create new commits.
 - **Never push** unless the user explicitly asks.
 - Commit message: 1-2 sentences on WHY, not WHAT. Use HEREDOC.
-- Before committing, scan CLAUDE.md files for stale references to behavior you changed.
+- Before committing, scan AGENTS.md files for stale references to behavior you changed.
 - Substitute your actual model name in the Co-Authored-By trailer.
 
 ### Shared tree only
