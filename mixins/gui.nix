@@ -90,7 +90,7 @@ in {
         bibata-cursors
         # Browsers
         (google-chrome.override {commandLineArgs = "--enable-features=VaapiVideoDecoder";})
-        brave
+        chromium
         firefoxpwa
         # Communication
         signal-desktop
