@@ -279,6 +279,8 @@ in {
               "slow/crypt/var/lib/hass/tts" = false;
               "slow/crypt/var/lib/redis-immich" = true;
               "slow/crypt${config.services.immich.mediaLocation}" = true;
+              # Transcodes are regenerated from the backed-up originals.
+              "slow/crypt${config.services.immich.mediaLocation}/encoded-video<" = false;
             };
             send = {
               bandwidth_limit.max = "3 MiB";
@@ -303,6 +305,7 @@ in {
               "slow/crypt/var/lib/redis-immich" = false;
               "slow/crypt/var/lib/systemd/coredump" = false;
               "slow/crypt${config.services.immich.mediaLocation}<" = false;
+              "slow/crypt${config.services.immich.mediaLocation}/encoded-video<" = false;
             };
             snapshotting = {
               type = "periodic";
@@ -426,7 +429,12 @@ in {
     wyoming-piper-speaker.environment = {
       inherit OMP_NUM_THREADS; # Doesn't seem to work.
     };
-    immich-server.serviceConfig.ProtectHome = lib.mkForce false;
+    immich-server = {
+      requires = ["zfs-mount.service"];
+      after = ["zfs-mount.service"];
+      unitConfig.AssertPathIsMountPoint = "${config.services.immich.mediaLocation}/encoded-video";
+      serviceConfig.ProtectHome = lib.mkForce false;
+    };
     prowlarr.serviceConfig = {
       User = "prowlarr";
       Group = "prowlarr";
