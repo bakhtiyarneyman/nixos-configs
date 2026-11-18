@@ -19,6 +19,7 @@ in {
     ../mixins/always-on.nix
     ../mixins/amd.nix
     ../mixins/bare-metal.nix
+    ../mixins/brother-mfc-7820n.nix
     ../mixins/ecc.nix
     ../mixins/gui.nix
     ../mixins/neurasium.nix
