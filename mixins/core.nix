@@ -31,8 +31,10 @@ in {
       loader = {
         efi.canTouchEfiVariables = true;
       };
-      zswap.enable = true;
+      # Zswap needs backing swap; use zram on hosts without configured swap.
+      zswap.enable = config.swapDevices != [];
     };
+    zramSwap.enable = config.swapDevices == [];
 
     # i18n = {
     #   inputMethod = {
