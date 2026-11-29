@@ -101,10 +101,6 @@
     };
   };
 
-  swapDevices = [
-    {device = "/dev/disk/by-uuid/d444f37c-7217-4fe9-a0de-a9135cc5d61a";}
-  ];
-
   system.stateVersion = "22.11";
   systemd.network = {
     enable = true;
@@ -113,6 +109,9 @@
       networkConfig = {
         DHCP = "yes";
         IPv6AcceptRA = true;
+        # The provider routes the stable SLAAC address, but temporary source
+        # addresses time out and stall downloads without IPv4 fallback.
+        IPv6PrivacyExtensions = false;
       };
       linkConfig.RequiredForOnline = "routable";
     };
