@@ -539,67 +539,6 @@ in {
           ];
         };
       };
-
-      wyoming = {
-        satellite = {
-          enable = true;
-          name = "iron";
-          area = "Orc room";
-          user = "bakhtiyar";
-          sounds = {
-            awake = /etc/nixos/sounds/awake.wav;
-          };
-          extraArgs = let
-            # OpenRGB HttpHook plugin is configured to set the colors when a GET request is made to localhost:6743/COMMAND, where COMMAND is one of: listen, parse, think, speak, nap.
-            effectCommand = {
-              event,
-              effect,
-            }: let
-              script =
-                pkgs.writers.writeFish "execute-openrgb-effect-hook-${effect}"
-                {
-                  makeWrapperArgs = [
-                    "--prefix"
-                    "PATH"
-                    ":"
-                    "${lib.makeBinPath [pkgs.curl pkgs.fish]}"
-                  ];
-                }
-                ''
-                  source ${../scripts/effects.fish}
-                  assistant_effect ${effect}
-                '';
-            in ''--${event}-command=${script}'';
-          in
-            [
-              "--debug"
-              "--wake-word-name=duh_meenah"
-              "--wake-uri=tcp://tin.orkhon-mohs.ts.net:10400"
-            ]
-            ++ map effectCommand [
-              {
-                event = "streaming-start";
-                effect = "listen";
-              }
-              {
-                event = "stt-stop";
-                effect = "parse";
-              }
-              {
-                event = "transcript";
-                effect = "think";
-              }
-              {
-                event = "tts-start";
-                effect = "speak";
-              }
-              {
-                event = "tts-played";
-                effect = "nap";
-              }
-            ];
-        };
-      };
     };
 
     swapDevices = let
