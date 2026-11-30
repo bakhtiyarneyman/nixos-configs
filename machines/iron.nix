@@ -248,6 +248,26 @@ in {
     };
 
     services = {
+      moonshine = {
+        enable = true;
+        # Unnecessary with 26.11.
+        package = pkgs.unstable.moonshine;
+        user = "bakhtiyar";
+        firewallInterfaces = ["enp12s0" "wlp11s0"];
+        # Use the RX 9070 XT for the stream's compositor and Vulkan encoder.
+        environment.MESA_VK_DEVICE_SELECT = "1002:7550!";
+        settings = {
+          name = config.networking.hostName;
+          application = [
+            {
+              title = "Steam";
+              command = ["${lib.getExe config.programs.steam.package}" "steam://open/bigpicture"];
+              steam_integration = true;
+            }
+          ];
+        };
+      };
+
       hardware.openrgb = {
         enable = true;
         # OpenRGB 1.1 adds the RX 9070 XT Steel Legend controller.

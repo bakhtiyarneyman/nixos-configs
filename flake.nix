@@ -109,6 +109,8 @@
           atGmail = address: "${address}@gmail.com";
         };
         modules = [
+          # Moonshine's NixOS module is available in the pinned unstable input. Remove after upgrading to 26.11.
+          (nixpkgs-unstable + "/nixos/modules/services/networking/moonshine.nix")
           vscode-server.nixosModules.default
           lanzaboote.nixosModules.lanzaboote
           ./modules/initrd-network-access.nix
