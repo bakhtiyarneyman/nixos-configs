@@ -18,18 +18,14 @@ module DSL (
 
 import Protolude hiding (ask, check, try)
 
-import Data.ByteString qualified as BS
-import Data.ByteString.Char8 qualified as BS8
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as T
-import Data.Text.Encoding qualified as TE
 import System.Environment (getEnvironment)
 import System.Exit (ExitCode (..))
 import System.Process (CreateProcess (..), readCreateProcessWithExitCode, shell)
-import Text.Regex.PCRE.Light (Regex, captureNames, compileM, dotall)
-import Text.Regex.PCRE.Light qualified as PCRE
 
+import RuleRegex (matchRule)
 import Shell (Fragment (..), FragmentType (..), parseFragments)
 
 -- | DSL node types
@@ -159,38 +155,14 @@ matchCases root depth env subject = \case
   [] ->
     let cmd = Map.findWithDefault subject "COMMAND" env
     in pure (Result Ask [Reason cmd "no rule matched"])
-  (pattern, node) : rest ->
-    case compileRegex pattern of
+  (pattern, node) : rest -> do
+    result <- matchRule pattern subject
+    case result of
       Left err ->
         let cmd = Map.findWithDefault subject "COMMAND" env
-        in pure (Result Ask [Reason cmd ("invalid regex '" <> pattern <> "': " <> T.pack err)])
-      Right regex ->
-        case PCRE.match regex (TE.encodeUtf8 subject) [] of
-          Nothing -> matchCases root depth env subject rest
-          Just groups -> do
-            let captures = extractNamedCaptures regex groups
-            let newEnv = Map.union captures env -- captures shadow parent
-            evaluateNode root depth newEnv node
-
--- | Compile a PCRE regex pattern, implicitly anchored to match the full subject.
-compileRegex :: Text -> Either [Char] Regex
-compileRegex pattern =
-  let anchored = "\\A(?:" <> TE.encodeUtf8 pattern <> ")\\z"
-  in case compileM anchored [dotall] of
-       Left err -> Left err
-       Right regex -> Right regex
-
--- | Extract named captures from a regex match.
--- captureNames returns 0-based capture indices, but match results have
--- the full match at index 0, so we add 1 to get the right group.
-extractNamedCaptures :: Regex -> [BS.ByteString] -> Map Text Text
-extractNamedCaptures regex groups =
-  let names = captureNames regex
-  in Map.fromList
-       [ (TE.decodeUtf8 name, TE.decodeUtf8 val)
-       | (name, idx) <- names
-       , Just val <- [atMay groups (idx + 1)]
-       ]
+        in pure (Result Ask [Reason cmd ("regex error in '" <> pattern <> "': " <> err)])
+      Right Nothing -> matchCases root depth env subject rest
+      Right (Just captures) -> evaluateNode root depth (Map.union captures env) node
 
 -- | Run a shell command with the given environment variables.
 runShell :: Env -> Text -> IO (ExitCode, [Char], [Char])

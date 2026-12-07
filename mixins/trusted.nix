@@ -45,17 +45,19 @@
 
     programs = {
       _1password.enable = true;
-      ssh.extraConfig = let
-        toHost = name: machine: let
+      ssh.hosts = let
+        trustedMachines = lib.filterAttrs (_: machine: machine.config.security.pam.sshAgentAuth.enable) machines;
+        hostBlock = index: name: let
           hostNames = config.programs.ssh.knownHosts.${name}.hostNames;
-          aliases = hostNames ++ lib.optional machine.config.services.tailscale.enable "${name}.orkhon-mohs.ts.net";
-        in ''
-          Host ${lib.concatStringsSep " " aliases}
-            HostName ${builtins.head hostNames}
-            ForwardAgent yes
-        '';
+          aliases = hostNames ++ lib.optional machines.${name}.config.services.tailscale.enable "${name}.orkhon-mohs.ts.net";
+        in
+          lib.nameValuePair (lib.concatStringsSep " " aliases) {
+            order = 100 + index;
+            ForwardAgent = true;
+            HostName = builtins.head hostNames;
+          };
       in
-        builtins.concatStringsSep "\n" (lib.mapAttrsToList toHost (lib.filterAttrs (_: machine: machine.config.security.pam.sshAgentAuth.enable) machines));
+        builtins.listToAttrs (lib.imap0 hostBlock (builtins.attrNames trustedMachines));
     };
 
     security.pam = {

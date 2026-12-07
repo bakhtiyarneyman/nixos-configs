@@ -67,14 +67,11 @@ in {
         # Utilities
         wget
         lnav
-        mkpasswd
         file
         unzip
         eza # Better ls.
         procs # Better ps.
-        bat # Better cat.
         bottom # Better top.
-        htop # Better top.
         fd # Better find.
         dust # Better du.
         sd # Better sed.
@@ -97,14 +94,12 @@ in {
         claude-permission-hook
         claude-code
         shfmt
-        devenv
         # Nix
         # nixd
         nixos-shell
         nil
         alejandra
         # Shell packages
-        fish
         peco
         # Hardware
         dmidecode
@@ -114,8 +109,6 @@ in {
         pciutils # lspci
         psmisc
         usbutils # lsusb
-        # Privacy
-        cryfs
       ];
 
       etc = {
@@ -139,7 +132,6 @@ in {
       firewall = {
         enable = true;
         logRefusedConnections = true;
-        checkReversePath = "loose";
       };
     };
 
@@ -148,9 +140,10 @@ in {
 
       avahi = {
         enable = true;
-        # Important to resolve .local domains of printers, otherwise you get an error
-        # like  "Impossible to connect to XXX.local: Name or service not known"
-        nssmdns4 = false;
+        # Resolve .local printer names over IPv4 before DNS.
+        nssmdns4 = true;
+        # Keep the full mdns4 resolver after DNS for reverse lookups.
+        nssmdnsFull = true;
         openFirewall = true;
       };
 
@@ -250,9 +243,7 @@ in {
         };
       };
 
-      journald.extraConfig = ''
-        SystemMaxUse=512M
-      '';
+      journald.settings.Journal.SystemMaxUse = "512M";
 
       nfs.server.importers = ["iron" "mercury"];
 
@@ -266,16 +257,6 @@ in {
       };
 
       vscode-server.enable = true;
-    };
-
-    system = {
-      # settings from avahi-daemon.nix where mdns is replaced with mdns4
-      nssModules = pkgs.lib.optional (!config.services.avahi.nssmdns4) pkgs.nssmdns;
-      nssDatabases.hosts = with pkgs.lib;
-        optionals (!config.services.avahi.nssmdns4) (mkMerge [
-          (mkBefore ["mdns4_minimal [NOTFOUND=return]"]) # before resolve
-          (mkAfter ["mdns4"]) # after dns
-        ]);
     };
 
     environment.etc = {
@@ -311,6 +292,8 @@ in {
           sync_address = "https://api.atuin.sh";
         };
       };
+      bat.enable = true;
+      devenv.enable = true;
       direnv.enable = true;
 
       fish = {
@@ -357,6 +340,8 @@ in {
         lfs.enable = true;
         package = pkgs.gitFull;
       };
+
+      htop.enable = true;
 
       msmtp = {
         enable = true;
@@ -470,18 +455,12 @@ in {
       };
       overlays = [
         (self: super: {
-          chatgpt-desktop = self.callPackage ../pkgs/chatgpt-desktop.nix {};
           claude-permission-hook = self.callPackage ../pkgs/claude-permission-hook.nix {};
-          devenv = self.unstable.devenv;
-          discord = super.unstable.discord;
-          github-cli = super.unstable.pkgs.github-cli;
-          home-assistant = super.unstable.home-assistant;
-          immich = super.unstable.immich;
+          discord = self.unstable.discord;
+          github-cli = self.unstable.github-cli;
+          home-assistant = self.unstable.home-assistant;
+          immich = self.unstable.immich;
           journal-brief = self.python3Packages.callPackage ../pkgs/journal-brief.nix {};
-          # libfprint 1.94.100 adds support for the Microarray 3274:8012 reader.
-          # Build with stable dependencies so fprintd and its PAM module do not
-          # pull in a newer glibc from unstable.
-          libfprint = self.callPackage "${self.unstable.path}/pkgs/by-name/li/libfprint/package.nix" {};
           # Use the core-probe branch until Commander Core probe selection is upstream.
           liquidctl = super.liquidctl.overridePythonAttrs (old: let
             version = "${old.version}+coreprobe";
@@ -495,9 +474,8 @@ in {
             };
             env.SETUPTOOLS_SCM_PRETEND_VERSION = version;
           });
-          ntopng = self.callPackage ../pkgs/ntopng.nix {};
-          telegram-desktop = super.unstable.telegram-desktop;
-          wyoming-faster-whisper = super.unstable.wyoming-faster-whisper;
+          telegram-desktop = self.unstable.telegram-desktop;
+          wyoming-faster-whisper = self.unstable.wyoming-faster-whisper;
           wyoming-openwakeword = self.unstable.wyoming-openwakeword;
           wyoming-piper = self.unstable.wyoming-piper;
         })

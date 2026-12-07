@@ -1,11 +1,11 @@
 {...}: {
   config = {
-    programs.ssh.extraConfig = ''
-      Host iron-builder
-        HostName iron-tailscale
-        HostKeyAlias iron-tailscale
-        ConnectTimeout 5
-    '';
+    programs.ssh.hosts.iron-builder = {
+      order = 50;
+      ConnectTimeout = 5;
+      HostKeyAlias = "iron-tailscale";
+      HostName = "iron-tailscale";
+    };
 
     nix = {
       buildMachines = [

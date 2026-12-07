@@ -50,10 +50,11 @@ in {
   config = {
     hardware.brightness.enable = true;
     users.users.bakhtiyar.extraGroups = [
-      "adbusers"
       "kvm"
       "video" # Allow changing brightness via `light`.
     ];
+    # The Chromium module configures browser policy but does not install the browser.
+    users.users.bakhtiyar.packages = [pkgs.chromium];
 
     # List packages installed in system profile. To search, run:
     # $ nix search wget
@@ -89,20 +90,16 @@ in {
         adwaita-one-dark
         bibata-cursors
         # Browsers
-        (google-chrome.override {commandLineArgs = "--enable-features=VaapiVideoDecoder";})
-        chromium
         firefoxpwa
         # Communication
         signal-desktop
         telegram-desktop
         tutanota-desktop
-        zoom-us
         discord
         slack
         rofimoji
         # Development
-        chatgpt-desktop
-        (unstable.vscode.override {isInsiders = false;})
+        (chatgpt.override {codex = null;})
         cachix
         meld
         python3
@@ -128,7 +125,6 @@ in {
         guvcview
         libva-utils
         mpv
-        vlc
         # Privacy
         monero-gui
         tor-browser
@@ -215,9 +211,9 @@ in {
         enable = true;
         enable32Bit = true;
       };
-      logitech.wireless.enableGraphical = true;
     };
 
+    security.polkit.enablePkexecWrapper = true;
     security.soteria.enable = true;
 
     # Refresh an existing agent after polkitd restarts without starting it at boot,
@@ -292,6 +288,7 @@ in {
         binfmt = true;
       };
 
+      chromium.enable = true;
       corectrl.enable = true;
 
       dconf = {
@@ -317,6 +314,10 @@ in {
         };
       };
 
+      google-chrome = {
+        enable = true;
+        commandLineArgs = ["--enable-features=VaapiVideoDecoder"];
+      };
       i3status-rust.enable = true;
       obs-studio = {
         enable = true;
@@ -343,7 +344,6 @@ in {
         extraPackages = with pkgs; [
           clipman # Clipboard manager.
           inactive-windows-transparency
-          lm_sensors # Temperature.
           sway-contrib.grimshot
           swayidle
           upower # Charging state.
@@ -373,7 +373,11 @@ in {
       seahorse.enable = true;
       gnupg.agent = {
         enable = true;
-        pinentryPackage = pkgs.pinentry-gtk2;
+        pinentryPackage = pkgs.pinentry-egui;
+      };
+      solaar = {
+        enable = true;
+        userService.enable = true;
       };
       steam = {
         enable = true;
@@ -387,7 +391,13 @@ in {
         polkitPolicyOwners = ["bakhtiyar"];
       };
       system-config-printer.enable = true;
+      vlc.enable = true;
+      vscode = {
+        enable = true;
+        package = pkgs.unstable.vscode;
+      };
       wireshark.package = pkgs.wireshark;
+      zoom-us.enable = true;
     };
 
     systemd.tmpfiles.rules = [
@@ -478,6 +488,7 @@ in {
         idle-inhibit-wayland-watch = desktopAutostart;
         # User-triggered, never autostarted.
         idle-inhibit-manual = desktopSession;
+        solaar = desktopAutostart;
 
         # This helper must also run for SSH-only logins, but not for GDM.
         # !@system would miss the greeter accounts, whose UIDs start at 60578.
@@ -609,9 +620,6 @@ in {
     nixpkgs = {
       config = {
         android_sdk.accept_license = true;
-        permittedInsecurePackages = [
-          "qbittorrent-4.6.4" # For qbittorrent.
-        ];
       };
       overlays = [
         (self: super: {
@@ -620,30 +628,15 @@ in {
           blender = super.blender.override {
             ffmpeg_7 = pkgs.ffmpeg_7-full;
           };
-          firefoxpwa = super.firefoxpwa.overrideAttrs (old: {
-            buildCommand =
-              builtins.replaceStrings
-              [''touch "$out/lib/firefoxpwa/is-packaged-app"'']
-              [
-                ''
-                  mkdir -p "$out/lib/firefoxpwa"
-                  touch "$out/lib/firefoxpwa/is-packaged-app"
-                ''
-              ]
-              old.buildCommand;
-          });
           dim-screen = pkgs.callPackage ../pkgs/dim-screen.nix {
             inherit config;
             dimSeconds = dimToLockSecs;
           };
           inactive-windows-transparency = self.python3Packages.callPackage ../pkgs/inactive-windows-transparency.nix {};
           journst = pkgs.callPackage ../pkgs/journst.nix {inherit config;};
-          # nixd = super.pkgs.unstable.nixd.override {
-          #   # nix = self.pkgs.unstable.nix;
-          # };
           prettyLock = pkgs.callPackage ../pkgs/prettyLock.nix {};
           swaynotificationcenter = pkgs.callPackage ../pkgs/swaynotificationcenter.nix {};
-          tutanota-desktop = super.pkgs.unstable.tutanota-desktop;
+          tutanota-desktop = self.unstable.tutanota-desktop;
         })
       ];
     };
@@ -677,7 +670,7 @@ in {
         noto-fonts-color-emoji
         source-code-pro
         terminus_font
-        ttf_bitstream_vera
+        ttf-bitstream-vera
         ubuntu-classic
       ];
     };

@@ -1,6 +1,6 @@
 {
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
     systems.url = "github:nix-systems/default";
@@ -23,10 +23,6 @@
       inputs.flake-utils.follows = "flake-utils";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    nixflix = {
-      url = "github:kiriwalawren/nixflix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
     vscode-server = {
       url = "github:nix-community/nixos-vscode-server";
       inputs.flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs-lib";
@@ -36,7 +32,7 @@
       inputs.nixpkgs-lib.follows = "nixpkgs-lib";
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.0.0";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-hardware = {
@@ -53,7 +49,6 @@
     antigravity-nix,
     claude-code,
     codex-cli,
-    nixflix,
     nix-colors,
     vscode-server,
     lanzaboote,
@@ -109,8 +104,6 @@
           atGmail = address: "${address}@gmail.com";
         };
         modules = [
-          # Moonshine's NixOS module is available in the pinned unstable input. Remove after upgrading to 26.11.
-          (nixpkgs-unstable + "/nixos/modules/services/networking/moonshine.nix")
           vscode-server.nixosModules.default
           lanzaboote.nixosModules.lanzaboote
           ./modules/initrd-network-access.nix
@@ -131,7 +124,6 @@
                 google-antigravity-cli = antigravity-nix.packages.${system}.google-antigravity-cli;
                 claude-code = claude-code.packages.${system}.default;
                 codex = codex-cli.packages.${system}.default;
-                maintainerr = nixflix.packages.${system}.maintainerr;
               })
             ];
             system.configurationRevision = self.rev or "dirty";

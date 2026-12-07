@@ -5,7 +5,6 @@
   pkgs,
   ...
 }: let
-  qbittorrent = pkgs.qbittorrent.override {guiSupport = false;};
   sataDiskIds = [
     "ata-SanDisk_Ultra_II_960GB_160401800948"
     "nvme-WD_BLACK_SN770_2TB_24471W800024"
@@ -77,7 +76,6 @@ in {
     systemPackages = with pkgs; [
       jellyfin-ffmpeg
       openvino
-      qbittorrent
     ];
     variables = {
       LIBVA_DRIVER_NAME = "iHD";
@@ -133,6 +131,11 @@ in {
 
   hardware.graphics = {
     enable = true;
+    extraPackages = with pkgs; [
+      intel-compute-runtime
+      intel-media-driver
+      vpl-gpu-rt
+    ];
   };
 
   networking = {
@@ -169,6 +172,7 @@ in {
     };
     immich = {
       enable = true;
+      accelerationDevices = ["/dev/dri/renderD128"];
       environment = {
         IMMICH_LOG_LEVEL = "debug";
       };
@@ -223,6 +227,7 @@ in {
       '';
     };
     prowlarr.enable = true;
+    qbittorrent.enable = true;
     qui = {
       enable = true;
       secretFile = "/etc/nixos/secrets/qui.secret";
@@ -339,9 +344,7 @@ in {
         group = "prowlarr";
       };
       qbittorrent = {
-        isSystemUser = true;
         home = "/var/lib/qbittorrent";
-        group = "qbittorrent";
         createHome = true;
       };
     };
@@ -350,7 +353,6 @@ in {
     in {
       maintainerr = {};
       prowlarr = {};
-      qbittorrent = {};
       server.members =
         [
           "hass"
@@ -380,11 +382,6 @@ in {
   };
 
   systemd.services = let
-    # Only necessary for 24.11.
-    renderingServiceConfig = {
-      PrivateDevices = lib.mkForce false;
-      DeviceAllow = ["/dev/dri/renderD128"];
-    };
     OMP_NUM_THREADS = "4";
   in {
     # Not nixflix's maintainerr module: it requires nixflix to manage Jellyfin and
@@ -429,28 +426,16 @@ in {
     wyoming-piper-speaker.environment = {
       inherit OMP_NUM_THREADS; # Doesn't seem to work.
     };
-    immich-server = {
-      serviceConfig = renderingServiceConfig // {ProtectHome = lib.mkForce false;};
-    };
-    immich-machine-learning = {
-      serviceConfig = renderingServiceConfig;
-    };
+    immich-server.serviceConfig.ProtectHome = lib.mkForce false;
     prowlarr.serviceConfig = {
       User = "prowlarr";
       Group = "prowlarr";
     };
-    qbittorrent = {
-      wantedBy = ["multi-user.target"];
-      wants = ["network-online.target"];
-      after = ["network-online.target"];
-      serviceConfig = {
-        ExecStart = "${qbittorrent}/bin/qbittorrent-nox";
-        Restart = "always";
-        RestartSec = "5";
-        User = "qbittorrent";
-        UMask = "0002";
-        Group = "qbittorrent";
-      };
+    qbittorrent.serviceConfig = {
+      # Without --profile, Qt reopens the existing XDG config, resume database
+      # and download paths under the service user's home.
+      ExecStart = lib.mkForce (lib.getExe config.services.qbittorrent.package);
+      UMask = "0002";
     };
     tailscale-funnel-immich = {
       enable = true;

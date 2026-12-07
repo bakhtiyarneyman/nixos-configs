@@ -32,8 +32,6 @@
         "--update-input"
         "nix-colors"
         "--update-input"
-        "nixflix"
-        "--update-input"
         "nixos-hardware"
         "--update-input"
         "nixpkgs"

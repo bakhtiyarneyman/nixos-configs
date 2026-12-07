@@ -65,7 +65,6 @@ in {
           firewall = {
             enable = true;
             logRefusedConnections = true;
-            checkReversePath = "loose";
           };
           hostName = "${machineName}-${containerName}";
         };

@@ -11,7 +11,7 @@ haskellPackages.mkDerivation {
   executableHaskellDepends = with haskellPackages; [
     protolude
     attoparsec
-    pcre-light
+    pcre2
     process
     raw-strings-qq
     containers

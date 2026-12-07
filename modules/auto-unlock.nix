@@ -68,7 +68,6 @@ in
               };
             };
           in {
-            enable = true;
             contents = {
               "/etc/fstab".text = ''
                 /dev/mapper/${luksDevice} ${mountPoint} ext4 defaults,nofail,x-systemd.device-timeout=0,ro 0 2

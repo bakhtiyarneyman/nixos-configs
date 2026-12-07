@@ -86,7 +86,7 @@ in {
         tex-fmt
         # Build packages for `tin` to pickup from cache.
         jellyfin-ffmpeg
-        unstable.wyoming-faster-whisper
+        wyoming-faster-whisper
       ];
       variables = {
         LIBVA_DRIVER_NAME = "radeonsi";
@@ -195,7 +195,7 @@ in {
     };
 
     systemd.tmpfiles.rules = [
-      "d ${config.services.ollama.models} 0700 ${config.services.ollama.user} ${config.services.ollama.group} -"
+      "d ${config.services.ollama.modelsDir} 0700 ${config.services.ollama.user} ${config.services.ollama.group} -"
     ];
 
     systemd.services = {
@@ -250,8 +250,6 @@ in {
     services = {
       moonshine = {
         enable = true;
-        # Unnecessary with 26.11.
-        package = pkgs.unstable.moonshine;
         user = "bakhtiyar";
         firewallInterfaces = ["enp12s0" "wlp11s0"];
         # Use the RX 9070 XT for the stream's compositor and Vulkan encoder.
@@ -278,13 +276,13 @@ in {
         # OpenRGB 1.1 adds the RX 9070 XT Steel Legend controller.
         # The patch drives single-color updates through the controller's
         # all-channel mode; its static mode flashes when updated often.
-        package = with pkgs.unstable;
+        package = with pkgs;
           (openrgb.overrideAttrs (old: {
             patches = old.patches ++ [../pkgs/openrgb-asrock-gpu-all-channels-mode.patch];
           })).withPlugins [
             openrgb-plugin-effects
             openrgb-plugin-hardwaresync
-            (pkgs.unstable.callPackage ../pkgs/openrgb-plugin-httphook.nix {})
+            (pkgs.callPackage ../pkgs/openrgb-plugin-httphook.nix {})
           ];
       };
 
@@ -297,7 +295,7 @@ in {
         # A static user keeps ownership of /ollama-models
         # stable, since it lies outside the state directory systemd manages.
         user = "ollama";
-        models = "/ollama-models";
+        modelsDir = "/ollama-models";
         environmentVariables = {
           # Ollama picks dio only for integrated GPUs, leaving discrete ones on
           # mmap. On ZFS, mmap pages are filled by a single thread copying from
@@ -347,7 +345,7 @@ in {
           '';
         in
           pkgs.open-webui.overridePythonAttrs (old: {
-            makeWrapperArgs = old.makeWrapperArgs ++ ["--set FRONTEND_BUILD_DIR ${frontendWithPreload}"];
+            makeWrapperArgs = map (arg: if arg == "${frontend}/share/open-webui" then "${frontendWithPreload}" else arg) old.makeWrapperArgs;
           });
         host = "0.0.0.0";
         port = 11435;

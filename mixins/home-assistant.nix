@@ -1,6 +1,5 @@
 {
   config,
-  machineName,
   pkgs,
   ...
 }: {
@@ -19,17 +18,17 @@
           callPackage = config.services.home-assistant.package.python3Packages.callPackage;
         in
           builtins.attrValues {
-            openrgb-ha = callPackage ../pkgs/home-assistant/openrgb-ha.nix {};
-            xiaomi_cloud_map_extractor = callPackage ../pkgs/home-assistant/xiaomi_cloud_map_extractor.nix {};
             extended_openai_conversation = callPackage ../pkgs/home-assistant/extended_openai_conversation.nix {};
             inherit (pkgs.unstable.home-assistant-custom-components) frigate;
+            openrgb-ha = callPackage ../pkgs/home-assistant/openrgb-ha.nix {};
+            inherit (pkgs.home-assistant-custom-components) uix;
+            xiaomi_cloud_map_extractor = callPackage ../pkgs/home-assistant/xiaomi_cloud_map_extractor.nix {};
           };
         customLovelaceModules = with pkgs.home-assistant-custom-lovelace-modules; [
           advanced-camera-card
           apexcharts-card
           bubble-card
           button-card
-          card-mod
           decluttering-card
           hourly-weather
           light-entity-card
@@ -82,15 +81,6 @@
           default_config = {};
           automation = "!include automations.yaml";
           scene = "!include scenes.yaml";
-          http = {
-            trusted_proxies = [
-              "127.0.0.1"
-              "::1"
-            ];
-            use_x_forwarded_for = true;
-            ssl_certificate = "/etc/nixos/secrets/${machineName}.orkhon-mohs.ts.net.crt";
-            ssl_key = "/etc/nixos/secrets/${machineName}.orkhon-mohs.ts.net.key";
-          };
           homeassistant.media_dirs = {
             local = "/var/lib/hass/media";
           };

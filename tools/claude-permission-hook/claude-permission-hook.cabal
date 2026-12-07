@@ -6,6 +6,7 @@ build-type:         Simple
 executable claude-permission-hook
   main-is:          Main.hs
   other-modules:    DSL
+                    RuleRegex
                     Shell
                     Rules
   hs-source-dirs:   src
@@ -22,7 +23,7 @@ executable claude-permission-hook
     , attoparsec >= 0.14
     , bytestring
     , containers
-    , pcre-light >= 0.4
+    , pcre2 >= 2.2.3 && < 3
     , process >= 1.6
     , raw-strings-qq >= 1.1
     , text >= 1.2

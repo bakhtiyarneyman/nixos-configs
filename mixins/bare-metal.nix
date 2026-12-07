@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   nix-colors,
   pkgs,
   ...
@@ -48,36 +49,34 @@
       stress
     ];
 
+    fonts = {
+      fontconfig.enable = true;
+      packages = with pkgs; [
+        fira
+        font-awesome_6
+      ];
+    };
+
     hardware = {
       enableRedistributableFirmware = true;
       logitech.wireless.enable = true;
     };
 
     services = {
+      bootvine.enable = true;
       fwupd.enable = true;
 
       kmscon = {
         enable = true;
-        extraConfig = let
-          toColor = name: hex: "palette-${name}=${nix-colors.lib.conversions.hexToRGBString ", " hex}";
-          colors = builtins.concatStringsSep "\n" (
-            builtins.attrValues (builtins.mapAttrs toColor config.palette)
-          );
-        in ''
-          font-size=32
-          palette=custom
-          ${colors}
-        '';
-        fonts = [
+        config =
           {
-            name = "Fira Mono for Powerline";
-            package = pkgs.fira;
+            font-name = "Fira Mono for Powerline, Font Awesome 6 Free";
+            font-size = 32;
+            palette = "custom";
           }
-          {
-            name = "Font Awesome 6 Free";
-            package = pkgs.font-awesome_6;
-          }
-        ];
+          // lib.mapAttrs' (name: hex:
+            lib.nameValuePair "palette-${name}" (nix-colors.lib.conversions.hexToRGBString ", " hex))
+          config.palette;
       };
 
       logind.settings.Login = {
