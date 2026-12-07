@@ -2,12 +2,15 @@
   machineName,
   machines,
   nixServePort,
+  pkgs,
   ...
 }: {
   config = {
     services = {
       nix-serve = {
         enable = true;
+        # The original nix-serve needs the Perl bindings that Nix dropped in 2.35.
+        package = pkgs.nix-serve-ng;
         port = nixServePort;
         secretKeyFile = "/etc/nixos/secrets/${machineName}.nix-serve.secret-key";
       };
