@@ -155,7 +155,7 @@ in {
 
   systemd.services.frigate = {
     # Override the module's after=go2rtc.service since frigate must start first
-    # to generate its config, which go2rtc's ExecStartPre reads to create go2rtc's config.
+    # to generate its config before go2rtc reads it.
     after = lib.mkForce ["cameras-auth.service" "network.target" "mosquitto.service"];
     requires = ["cameras-auth.service" "mosquitto.service"];
     serviceConfig = {
@@ -199,20 +199,19 @@ in {
     partOf = ["frigate.service"];
     wantedBy = ["frigate.service"];
     serviceConfig = {
-      SupplementaryGroups = ["camera"];
-      # Generate config from frigate's config with secrets substituted
-      # + prefix runs as root (needed to read /run/frigate/frigate.yml)
-      ExecStartPre =
-        "+"
-        + pkgs.writeShellScript "go2rtc-config" ''
-          set -euo pipefail
-          export PYTHONPATH="${frigatePackage.pythonPath}"
-          export CONFIG_FILE="/run/frigate/frigate.yml"
-          set -a
-          source /run/cameras-auth/env
-          set +a
-          ${frigatePackage.python}/bin/python3 ${createGo2rtcConfig}
-        '';
+      LoadCredential = "frigate.yml:${config.systemd.services.frigate.environment.CONFIG_FILE}";
+      EnvironmentFile = "/run/cameras-auth/env";
+      # The generator writes camera credentials to /dev/shm/go2rtc.yaml.
+      RuntimeDirectory = "go2rtc";
+      RuntimeDirectoryMode = "0700";
+      BindPaths = ["/run/go2rtc:/dev/shm"];
+      ExecStartPre = pkgs.writeShellScript "go2rtc-config" ''
+        set -euo pipefail
+        export PYTHONPATH="${frigatePackage.pythonPath}"
+        export CONFIG_FILE="$CREDENTIALS_DIRECTORY/frigate.yml"
+        test -s "$CONFIG_FILE"
+        ${frigatePackage.python}/bin/python3 ${createGo2rtcConfig}
+      '';
       ExecStart = lib.mkForce "${pkgs.go2rtc}/bin/go2rtc -config /dev/shm/go2rtc.yaml";
     };
   };
