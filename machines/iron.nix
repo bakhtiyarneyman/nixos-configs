@@ -261,6 +261,11 @@ in {
           application = [
             {
               title = "Steam";
+              env = {
+                XCURSOR_THEME = "Bibata-Modern-Ice";
+                XCURSOR_SIZE = "32";
+                XCURSOR_PATH = "${pkgs.bibata-cursors}/share/icons";
+              };
               command = ["${lib.getExe config.programs.steam.package}" "steam://open/bigpicture"];
               steam_integration = true;
             }
