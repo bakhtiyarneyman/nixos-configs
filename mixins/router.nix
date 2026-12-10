@@ -69,10 +69,10 @@
         enable = true;
         settings = {
           listen_addresses = ["127.0.0.1:53" "192.168.10.1:53"];
-          server_names = ["mullvad-doh"];
-          # DNS stamp for Mullvad DoH (194.242.2.2). Regenerate with:
-          # python3 -c "import base64,struct; d=bytes([0x02])+struct.pack('<Q',0x06)+bytes([11])+b'194.242.2.2'+bytes([0,15])+b'dns.mullvad.net'+bytes([10])+b'/dns-query'; print('sdns://'+base64.urlsafe_b64encode(d).decode().rstrip('='))"
-          static.mullvad-doh.stamp = "sdns://AgYAAAAAAAAACzE5NC4yNDIuMi4yAA9kbnMubXVsbHZhZC5uZXQKL2Rucy1xdWVyeQ";
+          server_names = ["quad9-doh"];
+          # DNS stamp for Quad9 DoH (9.9.9.9). Regenerate with:
+          # python3 -c "import base64,struct; d=bytes([0x02])+struct.pack('<Q',0x03)+bytes([7])+b'9.9.9.9'+bytes([0,13])+b'dns.quad9.net'+bytes([10])+b'/dns-query'; print('sdns://'+base64.urlsafe_b64encode(d).decode().rstrip('='))"
+          static.quad9-doh.stamp = "sdns://AgMAAAAAAAAABzkuOS45LjkADWRucy5xdWFkOS5uZXQKL2Rucy1xdWVyeQ";
           forwarding_rules = "/etc/dnscrypt-proxy/forwarding-rules.txt";
         };
       };
@@ -308,9 +308,9 @@
               Gateway = "_dhcp4";
               Table = "wireguard_bypass";
             }
-            # Allow DNS-over-HTTPS to Mullvad even when VPN is down (killswitch bypass)
+            # Allow DNS-over-HTTPS to Quad9 even when VPN is down (killswitch bypass)
             {
-              Destination = "194.242.2.2";
+              Destination = "9.9.9.9";
               Gateway = "_dhcp4";
             }
           ];
