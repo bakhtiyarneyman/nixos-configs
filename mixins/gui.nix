@@ -361,6 +361,11 @@ in {
           Extensions.Install = [
             "${pkgs.claude-search-firefox}/claude-search@extension.xpi"
           ];
+          # Use vector glyph outlines when PDF.js renders text to prevent font substitutions from garbling prints.
+          Preferences."pdfjs.disableFontFace" = {
+            Value = true;
+            Status = "default";
+          };
         };
         preferences = {
           "media.ffmpeg.vaapi.enabled" = true;
