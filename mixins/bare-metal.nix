@@ -72,6 +72,7 @@
           {
             font-name = "Fira Mono for Powerline, Font Awesome 6 Free";
             font-size = 32;
+            hwaccel = true;
             palette = "custom";
           }
           // lib.mapAttrs' (name: hex:
