@@ -96,7 +96,7 @@ in {
           warning_fg = hash "background";
           critical_bg = hash "red";
           critical_fg = hash "background";
-          separator = "";
+          separator = "";
           separator_bg = "auto";
           separator_fg = "auto";
           alternating_tint_bg = "#111111";

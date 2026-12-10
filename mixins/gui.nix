@@ -641,6 +641,7 @@ in {
           inactive-windows-transparency = self.python3Packages.callPackage ../pkgs/inactive-windows-transparency.nix {};
           journst = pkgs.callPackage ../pkgs/journst.nix {inherit config;};
           prettyLock = pkgs.callPackage ../pkgs/prettyLock.nix {};
+          swaybar-powerline = self.callPackage ../pkgs/swaybar-powerline.nix {};
           swaynotificationcenter = pkgs.callPackage ../pkgs/swaynotificationcenter.nix {};
           tutanota-desktop = self.unstable.tutanota-desktop;
         })
@@ -675,6 +676,7 @@ in {
         liberation_ttf
         noto-fonts-color-emoji
         source-code-pro
+        swaybar-powerline
         terminus_font
         ttf-bitstream-vera
         ubuntu-classic
