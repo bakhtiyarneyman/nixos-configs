@@ -71,6 +71,7 @@ in {
         udiskie # USB disk automounting.
         qbittorrent
         libreoffice
+        wineWow64Packages.unstable
         # UI
         alacritty
         swaynotificationcenter
