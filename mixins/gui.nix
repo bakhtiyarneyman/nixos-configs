@@ -126,6 +126,9 @@ in {
         guvcview
         libva-utils
         mpv
+        # Modeling
+        unstable.codex-acp
+        solidcraft
         # Privacy
         monero-gui
         tor-browser
@@ -641,6 +644,7 @@ in {
           inactive-windows-transparency = self.python3Packages.callPackage ../pkgs/inactive-windows-transparency.nix {};
           journst = pkgs.callPackage ../pkgs/journst.nix {inherit config;};
           prettyLock = pkgs.callPackage ../pkgs/prettyLock.nix {};
+          solidcraft = self.unstable.solidcraft;
           swaybar-powerline = self.callPackage ../pkgs/swaybar-powerline.nix {};
           swaynotificationcenter = pkgs.callPackage ../pkgs/swaynotificationcenter.nix {};
           tutanota-desktop = self.unstable.tutanota-desktop;
