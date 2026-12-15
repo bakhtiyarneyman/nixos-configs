@@ -56,6 +56,7 @@
   },
   "tui": "fullscreen",
   "timeFormat": "24-hour",
+  "skipWorkflowUsageWarning": true,
   "autoCompactEnabled": true,
   "precomputeCompactionEnabled": false,
   "voiceEnabled": true,
