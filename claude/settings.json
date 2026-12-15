@@ -57,6 +57,7 @@
   "tui": "fullscreen",
   "timeFormat": "24-hour",
   "autoCompactEnabled": true,
+  "precomputeCompactionEnabled": false,
   "voiceEnabled": true,
   "feedbackSurveyState": {
     "lastShownTime": 4102444800000
