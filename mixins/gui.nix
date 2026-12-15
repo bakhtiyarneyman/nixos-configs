@@ -71,7 +71,7 @@ in {
         udiskie # USB disk automounting.
         qbittorrent
         libreoffice
-        wineWow64Packages.unstable
+        jellyfin-mpv-shim
         # UI
         alacritty
         swaynotificationcenter
