@@ -46,6 +46,7 @@
       "effortLevel": "high"
     }
   },
+  "awaySummaryEnabled": false,
   "pluginConfigs": {
     "cc-plugin-agents-md@builtin": {
       "options": {
